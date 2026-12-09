@@ -15,6 +15,8 @@
       --purple: #4B2E83;
       --purple-light: #EDE7F6;
       --purple-mid: #7E57C2;
+      --gold: #E5A900;
+      --gold-bg: #FFF9E6;
       --ink: #111111;
       --muted: #5A5650;
       --border: #111111;
@@ -37,6 +39,36 @@
       flex-direction: column;
       align-items: center;
       padding: 20px 16px 36px;
+    }
+
+    /* Full-Screen Confetti Layer */
+    #celebrationLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -24px;
+      will-change: transform, opacity;
+      animation: confettiFall var(--dur, 2.2s) cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
+        opacity: 1;
+      }
+      80% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate3d(var(--drift, 40px), 105vh, 0) rotate(var(--spin, 540deg)) scale(1);
+        opacity: 0;
+      }
     }
 
     .container {
@@ -122,6 +154,19 @@
       font-size: 12px;
     }
 
+    .step-box.valedictorian-pop {
+      background: var(--gold-bg);
+      color: var(--purple);
+      border-color: var(--gold);
+      animation: boxPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    @keyframes boxPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
     /* Main Card */
     .card {
       width: 100%;
@@ -130,6 +175,47 @@
       border-radius: 10px;
       padding: 22px 20px;
       box-shadow: 4px 4px 0 var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card.valedictorian-glow {
+      animation: cardCelebrate 0.85s ease;
+    }
+
+    @keyframes cardCelebrate {
+      0% { box-shadow: 4px 4px 0 var(--border); }
+      35% { box-shadow: 4px 4px 0 var(--border), 0 0 0 6px rgba(229, 169, 0, 0.32); }
+      100% { box-shadow: 4px 4px 0 var(--border); }
+    }
+
+    /* Countdown Bar & Badge */
+    .timer-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      background: #EAE5DC;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--purple);
+      transition: width 0.2s linear, background-color 0.2s ease;
+    }
+
+    .timer-fill.urgent {
+      background: var(--red);
+    }
+
+    .prompt-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      margin-top: 2px;
     }
 
     .prompt-kicker {
@@ -138,7 +224,24 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--purple);
-      margin-bottom: 8px;
+    }
+
+    .timer-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--purple-light);
+      color: var(--purple);
+      font-variant-numeric: tabular-nums;
+      transition: all 0.2s ease;
+    }
+
+    .timer-badge.urgent {
+      background: #FEE4E2;
+      color: var(--red);
+      border-color: var(--red);
     }
 
     .prompt-text {
@@ -214,6 +317,7 @@
       border: 2px solid var(--border);
       border-radius: 7px;
       padding: 10px 12px;
+      margin-top: 8px;
       margin-bottom: 16px;
       background: var(--bg);
       gap: 10px;
@@ -231,6 +335,10 @@
       font-weight: 800;
       color: var(--green);
       white-space: nowrap;
+    }
+
+    .valid-pill.timeout {
+      color: var(--red);
     }
 
     .curve-stage {
@@ -295,6 +403,29 @@
       text-transform: uppercase;
       transform: rotate(-1.5deg);
       background: #FFFFFF;
+    }
+
+    .stamp.valedictorian-stamp {
+      border-color: var(--gold);
+      background: var(--gold-bg);
+      color: var(--purple);
+      box-shadow: 2px 2px 0 var(--purple);
+      animation: stampSlam 0.55s cubic-bezier(0.2, 1.55, 0.35, 1) forwards;
+    }
+
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(2.1) rotate(-8deg);
+      }
+      65% {
+        opacity: 1;
+        transform: scale(0.94) rotate(-1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(-1.5deg);
+      }
     }
 
     /* End Transcript Card */
@@ -395,6 +526,8 @@
   </style>
 </head>
 <body>
+  <div id="celebrationLayer" aria-hidden="true"></div>
+
   <div class="container">
     <header>
       <a href="./" class="logo-wrap" aria-label="DGN Curve Home">
@@ -437,7 +570,11 @@
 
     <!-- Active Question Card -->
     <div class="card hidden" id="questionCard">
-      <div class="prompt-kicker" id="promptKicker">PROMPT 1 OF 7</div>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+      <div class="prompt-header-row">
+        <div class="prompt-kicker" id="promptKicker">PROMPT 1 OF 7</div>
+        <div class="timer-badge" id="timerBadge">25s</div>
+      </div>
       <div class="prompt-text" id="promptText"></div>
       <form class="input-group" id="answerForm">
         <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off" required />
@@ -491,7 +628,7 @@
         <div class="tier-labels">
           <div class="tier-col" id="col-unexcused">
             <div class="tier-name">Unexcused Absence</div>
-            <div class="tier-range">(1%–50%)</div>
+            <div class="tier-range">(0%–50%)</div>
           </div>
           <div class="tier-col" id="col-retaker">
             <div class="tier-name">Test Retaker</div>
@@ -535,16 +672,66 @@
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzl54Fbq7hjIXpA83sQRhM-LoHB6bUC_rSkiG-p9dXEqQslywzb51ZmWcy7sHAi0prB/exec';
     const FALLBACK_DATE = '2026-12-09';
+    const QUESTION_TIME_LIMIT = 25;
 
     let activeDate = '';
     let prompts = [];
     let currentIndex = 0;
     let results = [];
+    let timeRemaining = QUESTION_TIME_LIMIT;
+    let timerInterval = null;
+    let isSubmitting = false;
 
     const loadingCard = document.getElementById('loadingCard');
     const questionCard = document.getElementById('questionCard');
     const resultCard = document.getElementById('resultCard');
     const transcriptCard = document.getElementById('transcriptCard');
+    const timerFill = document.getElementById('timerFill');
+    const timerBadge = document.getElementById('timerBadge');
+    const celebrationLayer = document.getElementById('celebrationLayer');
+
+    function launchValedictorianCelebration(isGrandFinale = false) {
+      celebrationLayer.innerHTML = '';
+      const colors = ['#4B2E83', '#7E57C2', '#E5A900', '#FFD54F', '#111111'];
+      const symbols = ['★', '🎓', '✦'];
+      const count = isGrandFinale ? 65 : 42;
+
+      for (let i = 0; i < count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        const left = Math.random() * 100;
+        const drift = (Math.random() - 0.5) * 180;
+        const spin = (Math.random() > 0.5 ? 1 : -1) * (360 + Math.random() * 540);
+        const dur = 1.6 + Math.random() * 1.1;
+        const delay = Math.random() * 0.25;
+
+        piece.style.left = `${left}%`;
+        piece.style.setProperty('--drift', `${drift.toFixed(0)}px`);
+        piece.style.setProperty('--spin', `${spin.toFixed(0)}deg`);
+        piece.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+        piece.style.animationDelay = `${delay.toFixed(2)}s`;
+
+        if (i % 5 === 0) {
+          piece.textContent = symbols[i % symbols.length];
+          piece.style.fontSize = `${14 + Math.random() * 8}px`;
+          piece.style.color = colors[i % colors.length];
+          piece.style.fontWeight = '800';
+        } else {
+          const w = 7 + Math.random() * 6;
+          const h = 10 + Math.random() * 8;
+          piece.style.width = `${w.toFixed(0)}px`;
+          piece.style.height = `${h.toFixed(0)}px`;
+          piece.style.borderRadius = '2px';
+          piece.style.backgroundColor = colors[i % colors.length];
+        }
+
+        celebrationLayer.appendChild(piece);
+      }
+
+      setTimeout(() => {
+        celebrationLayer.innerHTML = '';
+      }, 3200);
+    }
 
     function getTierFromScore(score) {
       if (score >= 96) return 'Valedictorian';
@@ -594,27 +781,100 @@
       }
     }
 
+    function stopQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const displaySec = Math.max(0, Math.ceil(timeRemaining));
+      const pct = Math.max(0, Math.min(100, (timeRemaining / QUESTION_TIME_LIMIT) * 100));
+      timerBadge.textContent = `${displaySec}s`;
+      timerFill.style.width = `${pct}%`;
+
+      if (displaySec <= 5) {
+        timerBadge.classList.add('urgent');
+        timerFill.classList.add('urgent');
+      } else {
+        timerBadge.classList.remove('urgent');
+        timerFill.classList.remove('urgent');
+      }
+    }
+
+    function startQuestionTimer(reset = true) {
+      stopQuestionTimer();
+      if (reset) {
+        timeRemaining = QUESTION_TIME_LIMIT;
+      }
+      updateTimerUI();
+
+      let lastTick = performance.now();
+      timerInterval = setInterval(() => {
+        if (isSubmitting) {
+          lastTick = performance.now();
+          return;
+        }
+        const now = performance.now();
+        const delta = (now - lastTick) / 1000;
+        lastTick = now;
+        timeRemaining -= delta;
+
+        if (timeRemaining <= 0) {
+          timeRemaining = 0;
+          updateTimerUI();
+          stopQuestionTimer();
+          handleTimeout();
+        } else {
+          updateTimerUI();
+        }
+      }, 100);
+    }
+
+    function handleTimeout() {
+      const p = prompts[currentIndex];
+      if (results.some(r => r.prompt_number === p.prompt_number)) return;
+
+      const entry = {
+        prompt_number: p.prompt_number,
+        canonical_answer: "TIME'S UP",
+        percentage: 0,
+        tier: 'Unexcused Absence',
+        timedOut: true
+      };
+      results.push(entry);
+      updateProgressBoxes();
+      showResult(entry);
+    }
+
     function renderQuestion() {
       const p = prompts[currentIndex];
       document.getElementById('promptKicker').textContent = `PROMPT ${p.prompt_number} OF ${prompts.length}`;
       document.getElementById('promptText').textContent = p.prompt_text;
       document.getElementById('answerInput').value = '';
       document.getElementById('errorMsg').textContent = '';
+      isSubmitting = false;
 
       updateProgressBoxes();
       resultCard.classList.add('hidden');
       questionCard.classList.remove('hidden');
       document.getElementById('answerInput').focus();
+      startQuestionTimer(true);
     }
 
-    function updateProgressBoxes() {
+    function updateProgressBoxes(celebratePromptNum = null) {
       for (let i = 1; i <= 7; i++) {
         const box = document.getElementById(`step-${i}`);
-        box.classList.remove('active', 'done');
+        box.classList.remove('active', 'done', 'valedictorian-pop');
         const past = results.find(r => r.prompt_number === i);
         if (past) {
           box.classList.add('done');
           box.textContent = `${past.percentage}%`;
+          if (i === celebratePromptNum && past.percentage >= 96) {
+            void box.offsetWidth;
+            box.classList.add('valedictorian-pop');
+          }
         } else if (i === currentIndex + 1) {
           box.classList.add('active');
           box.textContent = i;
@@ -626,12 +886,15 @@
 
     document.getElementById('answerForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSubmitting || timeRemaining <= 0) return;
+
       const inputEl = document.getElementById('answerInput');
       const submitBtn = document.getElementById('submitBtn');
       const errorMsg = document.getElementById('errorMsg');
       const answer = inputEl.value.trim();
       if (!answer) return;
 
+      isSubmitting = true;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Grading on the curve...';
       errorMsg.textContent = '';
@@ -653,10 +916,15 @@
 
         if (data.status !== 'valid') {
           errorMsg.textContent = data.message || 'Not recognized — try another answer.';
+          isSubmitting = false;
           submitBtn.disabled = false;
           submitBtn.textContent = 'Submit Answer';
+          inputEl.focus();
           return;
         }
+
+        stopQuestionTimer();
+        isSubmitting = false;
 
         const score = Number(data.percentage);
         const computedTier = getTierFromScore(score);
@@ -665,13 +933,15 @@
           prompt_number: p.prompt_number,
           canonical_answer: data.canonical_answer,
           percentage: score,
-          tier: computedTier
+          tier: computedTier,
+          timedOut: false
         };
         results.push(entry);
-        updateProgressBoxes();
+        updateProgressBoxes(score >= 96 ? p.prompt_number : null);
         showResult(entry);
       } catch (err) {
         errorMsg.textContent = 'Network error. Please try submitting again.';
+        isSubmitting = false;
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Submit Answer';
@@ -680,15 +950,32 @@
 
     function showResult(entry) {
       questionCard.classList.add('hidden');
-      resultCard.classList.remove('hidden');
+      resultCard.classList.remove('hidden', 'valedictorian-glow');
 
       document.getElementById('resultKicker').textContent = `PROMPT ${entry.prompt_number} RESULT`;
       document.getElementById('submittedAnswer').textContent = entry.canonical_answer;
-      document.getElementById('validPill').textContent = `✓ ${entry.percentage}% (${entry.tier})`;
+
+      const validPill = document.getElementById('validPill');
+      if (entry.timedOut) {
+        validPill.textContent = `✕ 0% (${entry.tier})`;
+        validPill.classList.add('timeout');
+      } else {
+        validPill.textContent = `✓ ${entry.percentage}% (${entry.tier})`;
+        validPill.classList.remove('timeout');
+      }
+
       document.getElementById('markerLabel').textContent = `You: ${entry.percentage}%`;
 
       const stampEl = document.getElementById('tierStamp');
-      stampEl.textContent = entry.tier === 'Valedictorian' ? '★ VALEDICTORIAN ★' : entry.tier.toUpperCase();
+      stampEl.classList.remove('valedictorian-stamp');
+      const isValedictorian = entry.tier === 'Valedictorian';
+      stampEl.textContent = isValedictorian ? '★ VALEDICTORIAN ★' : entry.tier.toUpperCase();
+
+      if (isValedictorian) {
+        void stampEl.offsetWidth;
+        stampEl.classList.add('valedictorian-stamp');
+        resultCard.classList.add('valedictorian-glow');
+      }
 
       const nextBtn = document.getElementById('nextBtn');
       nextBtn.textContent = currentIndex < prompts.length - 1 ? 'Next Prompt →' : 'View Official Transcript →';
@@ -707,17 +994,21 @@
         document.getElementById('col-valedictorian').classList.add('highlighted');
       }
 
-      const ratio = Math.max(0.02, Math.min(0.98, entry.percentage / 100));
-      animateMarkerAlongCurve(ratio);
+      const ratio = entry.percentage === 0 ? 0.0 : Math.max(0.02, Math.min(0.98, entry.percentage / 100));
+      animateMarkerAlongCurve(ratio, () => {
+        if (isValedictorian) {
+          launchValedictorianCelebration(false);
+        }
+      });
     }
 
-    function animateMarkerAlongCurve(targetRatio) {
+    function animateMarkerAlongCurve(targetRatio, onComplete) {
       const path = document.getElementById('bellArc');
       const marker = document.getElementById('curveMarker');
       const zoneRect = document.getElementById('zoneHighlight');
       const totalLen = path.getTotalLength();
       const endLen = totalLen * targetRatio;
-      const duration = 850;
+      const duration = targetRatio === 0 ? 150 : 850;
       const startTime = performance.now();
 
       function frame(now) {
@@ -728,7 +1019,11 @@
         marker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
         zoneRect.setAttribute('x', '16');
         zoneRect.setAttribute('width', Math.max(0, pt.x - 16).toFixed(1));
-        if (progress < 1) requestAnimationFrame(frame);
+        if (progress < 1) {
+          requestAnimationFrame(frame);
+        } else if (typeof onComplete === 'function') {
+          onComplete();
+        }
       }
 
       requestAnimationFrame(frame);
@@ -744,16 +1039,25 @@
     });
 
     function showTranscript() {
+      stopQuestionTimer();
       resultCard.classList.add('hidden');
       transcriptCard.classList.remove('hidden');
 
       const sum = results.reduce((acc, r) => acc + r.percentage, 0);
-      const avg = Math.max(1, Math.round(sum / results.length));
+      const avg = Math.round(sum / results.length);
       const finalTier = getTierFromScore(avg);
+      const isFinalValedictorian = finalTier === 'Valedictorian';
 
       document.getElementById('finalAvgScore').textContent = `${avg}% AVG`;
-      document.getElementById('finalTierStamp').textContent =
-        finalTier === 'Valedictorian' ? '★ VALEDICTORIAN ★' : finalTier.toUpperCase();
+      const finalStamp = document.getElementById('finalTierStamp');
+      finalStamp.classList.remove('valedictorian-stamp');
+      finalStamp.textContent = isFinalValedictorian ? '★ VALEDICTORIAN ★' : finalTier.toUpperCase();
+
+      if (isFinalValedictorian) {
+        void finalStamp.offsetWidth;
+        finalStamp.classList.add('valedictorian-stamp');
+        launchValedictorianCelebration(true);
+      }
 
       const rowsContainer = document.getElementById('transcriptRows');
       rowsContainer.innerHTML = results.map(r => `
@@ -764,18 +1068,18 @@
       `).join('');
 
       document.getElementById('copyBtn').onclick = () => {
-        const emojis = results.map(r => {
+        const dots = results.map(r => {
           if (r.percentage >= 96) return '🟣';
-          if (r.percentage >= 81) return '🟪';
-          if (r.percentage >= 51) return '⬜';
-          return '⬛';
+          if (r.percentage >= 81) return '🔵';
+          if (r.percentage >= 51) return '🟡';
+          return '⚫';
         }).join('');
 
         const shareText = [
           `DGN Curve (${activeDate})`,
           `${avg}% AVG — ${finalTier}`,
-          emojis,
-          results.map(r => `P${r.prompt_number}: ${r.percentage}%`).join(' • ')
+          dots,
+          window.location.origin + window.location.pathname
         ].join('\n');
 
         navigator.clipboard.writeText(shareText).then(() => {
