@@ -402,20 +402,17 @@
               <use href="#logoBellShape" />
             </clipPath>
           </defs>
-          <!-- Purple fill inside curve -->
           <use href="#logoBellShape" fill="#4B2E83" />
-          <!-- 4 vertical section dividers -->
           <g clip-path="url(#logoClip)" stroke="#F7F4ED" stroke-width="3.5">
             <line x1="62" y1="0" x2="62" y2="84" />
             <line x1="100" y1="0" x2="100" y2="84" />
             <line x1="138" y1="0" x2="138" y2="84" />
           </g>
-          <!-- Outer purple outline -->
           <use href="#logoBellShape" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round" />
         </svg>
         <div class="logo-wordmark">DGN Curve</div>
       </div>
-      <div class="tagline">7 daily prompts. Lower score beats the curve.</div>
+      <div class="tagline">7 daily prompts. Higher score beats the curve.</div>
     </header>
 
     <!-- 7-Box Progress Strip -->
@@ -480,9 +477,9 @@
           <g id="curveMarker" transform="translate(16, 136)">
             <circle cx="0" cy="0" r="8" fill="#4B2E83" stroke="#FFFFFF" stroke-width="2.5" />
             <g transform="translate(0, -28)">
-              <rect x="-32" y="-12" width="64" height="22" rx="5" fill="#4B2E83" />
+              <rect x="-34" y="-12" width="68" height="22" rx="5" fill="#4B2E83" />
               <polygon points="-5,10 5,10 0,15" fill="#4B2E83" />
-              <text id="markerLabel" x="0" y="3" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="800">You: 5%</text>
+              <text id="markerLabel" x="0" y="3" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="800">You: 96%</text>
             </g>
           </g>
         </svg>
@@ -490,19 +487,19 @@
         <div class="tier-labels">
           <div class="tier-col" id="col-unexcused">
             <div class="tier-name">Unexcused Absence</div>
-            <div class="tier-range">(50%+)</div>
+            <div class="tier-range">(1%–50%)</div>
           </div>
           <div class="tier-col" id="col-retaker">
             <div class="tier-name">Test Retaker</div>
-            <div class="tier-range">(20%–49%)</div>
+            <div class="tier-range">(51%–80%)</div>
           </div>
           <div class="tier-col" id="col-honor">
             <div class="tier-name">Honor Roll</div>
-            <div class="tier-range">(6%–19%)</div>
+            <div class="tier-range">(81%–95%)</div>
           </div>
           <div class="tier-col" id="col-valedictorian">
             <div class="tier-name">Valedictorian</div>
-            <div class="tier-range">(1%–5%)</div>
+            <div class="tier-range">(96%–100%)</div>
           </div>
         </div>
       </div>
@@ -518,7 +515,7 @@
     <div class="transcript-card hidden" id="transcriptCard">
       <div class="transcript-header">DOWNERS GROVE NORTH • OFFICIAL TRANSCRIPT</div>
       <div class="transcript-body">
-        <div class="avg-score" id="finalAvgScore">9% AVG</div>
+        <div class="avg-score" id="finalAvgScore">96% AVG</div>
         <div class="stamp-wrap">
           <span class="stamp" id="finalTierStamp">★ VALEDICTORIAN ★</span>
         </div>
@@ -682,7 +679,7 @@
       const nextBtn = document.getElementById('nextBtn');
       nextBtn.textContent = currentIndex < prompts.length - 1 ? 'Next Prompt →' : 'View Official Transcript →';
 
-      // Highlight active tier column & SVG zone
+      // Highlight active tier column & SVG zone (higher score = further right on the curve)
       ['col-unexcused', 'col-retaker', 'col-honor', 'col-valedictorian'].forEach(id => {
         document.getElementById(id).classList.remove('highlighted');
       });
@@ -690,26 +687,30 @@
       const zoneRect = document.getElementById('zoneHighlight');
       let targetRatio = 0.5;
 
-      if (entry.percentage >= 50) {
+      if (entry.percentage <= 50) {
         document.getElementById('col-unexcused').classList.add('highlighted');
         zoneRect.setAttribute('x', '0');
         zoneRect.setAttribute('width', '98');
-        targetRatio = 0.25 - ((Math.min(entry.percentage, 100) - 50) / 50) * 0.21;
-      } else if (entry.percentage >= 20) {
+        // Map 1%-50% into [0.04, 0.25]
+        targetRatio = 0.04 + ((Math.max(entry.percentage, 1) - 1) / 49) * 0.21;
+      } else if (entry.percentage <= 80) {
         document.getElementById('col-retaker').classList.add('highlighted');
         zoneRect.setAttribute('x', '98');
         zoneRect.setAttribute('width', '82');
-        targetRatio = 0.50 - ((entry.percentage - 20) / 30) * 0.25;
-      } else if (entry.percentage >= 6) {
+        // Map 51%-80% into [0.25, 0.50]
+        targetRatio = 0.25 + ((entry.percentage - 51) / 29) * 0.25;
+      } else if (entry.percentage <= 95) {
         document.getElementById('col-honor').classList.add('highlighted');
         zoneRect.setAttribute('x', '180');
         zoneRect.setAttribute('width', '82');
-        targetRatio = 0.75 - ((entry.percentage - 6) / 14) * 0.25;
+        // Map 81%-95% into [0.50, 0.75]
+        targetRatio = 0.50 + ((entry.percentage - 81) / 14) * 0.25;
       } else {
         document.getElementById('col-valedictorian').classList.add('highlighted');
         zoneRect.setAttribute('x', '262');
         zoneRect.setAttribute('width', '98');
-        targetRatio = 0.96 - ((entry.percentage - 1) / 5) * 0.21;
+        // Map 96%-100% into [0.75, 0.96]
+        targetRatio = 0.75 + ((Math.min(entry.percentage, 100) - 96) / 4) * 0.21;
       }
 
       animateMarkerAlongCurve(targetRatio);
@@ -745,9 +746,9 @@
     });
 
     function getFinalTier(avg) {
-      if (avg <= 5) return 'Valedictorian';
-      if (avg <= 19) return 'Honor Roll';
-      if (avg <= 49) return 'Test Retaker';
+      if (avg >= 96) return 'Valedictorian';
+      if (avg >= 81) return 'Honor Roll';
+      if (avg >= 51) return 'Test Retaker';
       return 'Unexcused Absence';
     }
 
@@ -773,9 +774,9 @@
 
       document.getElementById('copyBtn').onclick = () => {
         const emojis = results.map(r => {
-          if (r.percentage <= 5) return '🟣';
-          if (r.percentage <= 19) return '🟪';
-          if (r.percentage <= 49) return '⬜';
+          if (r.percentage >= 96) return '🟣';
+          if (r.percentage >= 81) return '🟪';
+          if (r.percentage >= 51) return '⬜';
           return '⬛';
         }).join('');
 
