@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DGN Curve — Daily Niche Trivia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F7F4ED;
+      --card: #FFFFFF;
+      --purple: #4B2E83;
+      --purple-light: #EDE7F6;
+      --purple-mid: #7E57C2;
+      --ink: #111111;
+      --muted: #5A5650;
+      --border: #111111;
+      --green: #1B7A43;
+      --red: #B42318;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 36px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Logo Header (Geometric Sans + 4-Section Outlined Purple Bell Curve) */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    .logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-curve {
+      width: 150px;
+      height: 62px;
+      display: block;
+    }
+
+    .logo-wordmark {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+
+    .tagline {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* 7-Prompt Progress Strip */
+    .progress-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    .step-box {
+      aspect-ratio: 1 / 1;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .step-box.active {
+      background: var(--purple);
+      color: #FFFFFF;
+      border-color: var(--border);
+      box-shadow: 2px 2px 0 var(--border);
+    }
+
+    .step-box.done {
+      background: var(--purple-light);
+      color: var(--purple);
+      border-color: var(--purple);
+      font-size: 12px;
+    }
+
+    /* Main Card */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 20px;
+      box-shadow: 4px 4px 0 var(--border);
+    }
+
+    .prompt-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    .prompt-text {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px var(--purple-light);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      background: var(--purple);
+      color: #FFFFFF;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--border);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--border);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--red);
+      min-height: 18px;
+    }
+
+    /* Result View & Interactive Bell Curve */
+    .result-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      background: var(--bg);
+      gap: 10px;
+    }
+
+    .submitted-word {
+      font-size: 15px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .valid-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--green);
+      white-space: nowrap;
+    }
+
+    .curve-stage {
+      width: 100%;
+      margin: 6px 0 12px;
+    }
+
+    .curve-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .tier-labels {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      text-align: center;
+      margin-top: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tier-col {
+      padding: 4px 2px;
+      border-radius: 5px;
+      transition: background 0.2s ease;
+    }
+
+    .tier-col.highlighted {
+      background: var(--purple-light);
+    }
+
+    .tier-name {
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .tier-range {
+      font-size: 9.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .stamp-wrap {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .stamp {
+      display: inline-block;
+      padding: 5px 14px;
+      border: 2.5px solid var(--purple);
+      border-radius: 5px;
+      color: var(--purple);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transform: rotate(-1.5deg);
+      background: #FFFFFF;
+    }
+
+    /* End Transcript Card */
+    .transcript-card {
+      width: 100%;
+      background: var(--card);
+      border: 2.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 4px 4px 0 var(--border);
+    }
+
+    .transcript-header {
+      background: var(--purple);
+      color: #FFFFFF;
+      text-align: center;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .transcript-body {
+      padding: 20px 18px;
+      text-align: center;
+    }
+
+    .avg-score {
+      font-size: 46px;
+      font-weight: 800;
+      color: var(--purple);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+
+    .transcript-table {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 16px 0 18px;
+      text-align: left;
+    }
+
+    .t-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid #DDD8CE;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .t-row:last-child {
+      border-bottom: none;
+    }
+
+    .t-badge {
+      background: var(--purple-light);
+      color: var(--purple);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .copy-confirm {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    footer {
+      margin-top: 22px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .loading-state {
+      text-align: center;
+      padding: 36px 12px;
+      font-weight: 700;
+      color: var(--purple);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo-wrap">
+        <!-- 4-Section Outlined Purple Bell Curve + Geometric Sans Wordmark -->
+        <svg class="logo-curve" viewBox="0 0 200 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <path id="logoBellShape" d="M 8 76 C 48 76, 68 10, 100 10 C 132 10, 152 76, 192 76 Z" />
+            <clipPath id="logoClip">
+              <use href="#logoBellShape" />
+            </clipPath>
+          </defs>
+          <!-- Purple fill inside curve -->
+          <use href="#logoBellShape" fill="#4B2E83" />
+          <!-- 4 vertical section dividers -->
+          <g clip-path="url(#logoClip)" stroke="#F7F4ED" stroke-width="3.5">
+            <line x1="62" y1="0" x2="62" y2="84" />
+            <line x1="100" y1="0" x2="100" y2="84" />
+            <line x1="138" y1="0" x2="138" y2="84" />
+          </g>
+          <!-- Outer purple outline -->
+          <use href="#logoBellShape" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round" />
+        </svg>
+        <div class="logo-wordmark">DGN Curve</div>
+      </div>
+      <div class="tagline">7 daily prompts. Lower score beats the curve.</div>
+    </header>
+
+    <!-- 7-Box Progress Strip -->
+    <div class="progress-strip" id="progressStrip">
+      <div class="step-box active" id="step-1">1</div>
+      <div class="step-box" id="step-2">2</div>
+      <div class="step-box" id="step-3">3</div>
+      <div class="step-box" id="step-4">4</div>
+      <div class="step-box" id="step-5">5</div>
+      <div class="step-box" id="step-6">6</div>
+      <div class="step-box" id="step-7">7</div>
+    </div>
+
+    <!-- Loading Card -->
+    <div class="card" id="loadingCard">
+      <div class="loading-state">Loading today's prompts...</div>
+    </div>
+
+    <!-- Active Question Card -->
+    <div class="card hidden" id="questionCard">
+      <div class="prompt-kicker" id="promptKicker">PROMPT 1 OF 7</div>
+      <div class="prompt-text" id="promptText"></div>
+      <form class="input-group" id="answerForm">
+        <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off" required />
+        <button type="submit" class="btn" id="submitBtn">Submit Answer</button>
+      </form>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+
+    <!-- Post-Submission Curve Result Card -->
+    <div class="card hidden" id="resultCard">
+      <div class="prompt-kicker" id="resultKicker">PROMPT 1 RESULT</div>
+      <div class="result-banner">
+        <span class="submitted-word" id="submittedAnswer"></span>
+        <span class="valid-pill" id="validPill">✓ Valid</span>
+      </div>
+
+      <div class="curve-stage">
+        <svg class="curve-svg" viewBox="0 0 360 155" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="bellArc" d="M 16 136 C 85 136, 122 22, 180 22 C 238 22, 275 136, 344 136" />
+            <path id="bellFillPath" d="M 16 136 C 85 136, 122 22, 180 22 C 238 22, 275 136, 344 136 Z" />
+            <clipPath id="zoneClip">
+              <use href="#bellFillPath" />
+            </clipPath>
+          </defs>
+
+          <!-- Highlighted Tier Zone Fill -->
+          <g clip-path="url(#zoneClip)">
+            <rect id="zoneHighlight" x="0" y="0" width="0" height="150" fill="#EDE7F6" />
+            <!-- 4-Section Dividers -->
+            <line x1="98" y1="0" x2="98" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <line x1="180" y1="0" x2="180" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <line x1="262" y1="0" x2="262" y2="150" stroke="#4B2E83" stroke-width="2" />
+          </g>
+
+          <!-- Outlined Bell Curve & Baseline -->
+          <line x1="12" y1="136" x2="348" y2="136" stroke="#4B2E83" stroke-width="3.5" stroke-linecap="round" />
+          <use href="#bellArc" fill="none" stroke="#4B2E83" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Animated Marker + Score Callout -->
+          <g id="curveMarker" transform="translate(16, 136)">
+            <circle cx="0" cy="0" r="8" fill="#4B2E83" stroke="#FFFFFF" stroke-width="2.5" />
+            <g transform="translate(0, -28)">
+              <rect x="-32" y="-12" width="64" height="22" rx="5" fill="#4B2E83" />
+              <polygon points="-5,10 5,10 0,15" fill="#4B2E83" />
+              <text id="markerLabel" x="0" y="3" text-anchor="middle" fill="#FFFFFF" font-family="DM Sans, sans-serif" font-size="11" font-weight="800">You: 5%</text>
+            </g>
+          </g>
+        </svg>
+
+        <div class="tier-labels">
+          <div class="tier-col" id="col-unexcused">
+            <div class="tier-name">Unexcused Absence</div>
+            <div class="tier-range">(50%+)</div>
+          </div>
+          <div class="tier-col" id="col-retaker">
+            <div class="tier-name">Test Retaker</div>
+            <div class="tier-range">(20%–49%)</div>
+          </div>
+          <div class="tier-col" id="col-honor">
+            <div class="tier-name">Honor Roll</div>
+            <div class="tier-range">(6%–19%)</div>
+          </div>
+          <div class="tier-col" id="col-valedictorian">
+            <div class="tier-name">Valedictorian</div>
+            <div class="tier-range">(1%–5%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stamp-wrap">
+        <span class="stamp" id="tierStamp">★ VALEDICTORIAN ★</span>
+      </div>
+
+      <button type="button" class="btn" id="nextBtn">Next Prompt →</button>
+    </div>
+
+    <!-- End-of-Game Official Transcript Card -->
+    <div class="transcript-card hidden" id="transcriptCard">
+      <div class="transcript-header">DOWNERS GROVE NORTH • OFFICIAL TRANSCRIPT</div>
+      <div class="transcript-body">
+        <div class="avg-score" id="finalAvgScore">9% AVG</div>
+        <div class="stamp-wrap">
+          <span class="stamp" id="finalTierStamp">★ VALEDICTORIAN ★</span>
+        </div>
+        <div class="transcript-table" id="transcriptRows"></div>
+        <button type="button" class="btn" id="copyBtn">Copy Score to Group Chat</button>
+        <div class="copy-confirm" id="copyConfirm"></div>
+      </div>
+    </div>
+
+    <footer>A Web project by Eloise Parrillo.</footer>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwjfid-JpVmoPaDcSf5AdvFRi1rZuScjO1L5jTPK0KT_PCcV9OyK-PMAOvdrjPpURAi/exec';
+    const FALLBACK_DATE = '2026-12-09';
+
+    let activeDate = '';
+    let prompts = [];
+    let currentIndex = 0;
+    let results = [];
+
+    const loadingCard = document.getElementById('loadingCard');
+    const questionCard = document.getElementById('questionCard');
+    const resultCard = document.getElementById('resultCard');
+    const transcriptCard = document.getElementById('transcriptCard');
+
+    function getCentralDateString() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Chicago',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    async function initGame() {
+      const today = getCentralDateString();
+      try {
+        let res = await fetch(`${API_URL}?date=${encodeURIComponent(today)}`);
+        let data = await res.json();
+
+        // Fallback to starter date (2026-12-09) if today has no prompts yet
+        if (!data.prompts || data.prompts.length === 0) {
+          res = await fetch(`${API_URL}?date=${FALLBACK_DATE}`);
+          data = await res.json();
+        }
+
+        if (data.prompts && data.prompts.length > 0) {
+          activeDate = data.date;
+          prompts = data.prompts;
+          loadingCard.classList.add('hidden');
+          renderQuestion();
+        } else {
+          loadingCard.innerHTML = '<div class="loading-state">No prompts scheduled yet. Check back soon!</div>';
+        }
+      } catch (err) {
+        loadingCard.innerHTML = '<div class="loading-state">Could not connect to DGN Curve server.</div>';
+      }
+    }
+
+    function renderQuestion() {
+      const p = prompts[currentIndex];
+      document.getElementById('promptKicker').textContent = `PROMPT ${p.prompt_number} OF ${prompts.length}`;
+      document.getElementById('promptText').textContent = p.prompt_text;
+      document.getElementById('answerInput').value = '';
+      document.getElementById('errorMsg').textContent = '';
+
+      updateProgressBoxes();
+      resultCard.classList.add('hidden');
+      questionCard.classList.remove('hidden');
+      document.getElementById('answerInput').focus();
+    }
+
+    function updateProgressBoxes() {
+      for (let i = 1; i <= 7; i++) {
+        const box = document.getElementById(`step-${i}`);
+        box.classList.remove('active', 'done');
+        const past = results.find(r => r.prompt_number === i);
+        if (past) {
+          box.classList.add('done');
+          box.textContent = `${past.percentage}%`;
+        } else if (i === currentIndex + 1) {
+          box.classList.add('active');
+          box.textContent = i;
+        } else {
+          box.textContent = i;
+        }
+      }
+    }
+
+    document.getElementById('answerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inputEl = document.getElementById('answerInput');
+      const submitBtn = document.getElementById('submitBtn');
+      const errorMsg = document.getElementById('errorMsg');
+      const answer = inputEl.value.trim();
+      if (!answer) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Grading on the curve...';
+      errorMsg.textContent = '';
+
+      const p = prompts[currentIndex];
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            date: activeDate,
+            prompt_number: p.prompt_number,
+            answer: answer
+          })
+        });
+        const data = await res.json();
+
+        if (data.status !== 'valid') {
+          errorMsg.textContent = data.message || 'Not recognized — try another answer.';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Answer';
+          return;
+        }
+
+        const entry = {
+          prompt_number: p.prompt_number,
+          canonical_answer: data.canonical_answer,
+          percentage: data.percentage,
+          tier: data.tier
+        };
+        results.push(entry);
+        updateProgressBoxes();
+        showResult(entry);
+      } catch (err) {
+        errorMsg.textContent = 'Network error. Please try submitting again.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Answer';
+      }
+    });
+
+    function showResult(entry) {
+      questionCard.classList.add('hidden');
+      resultCard.classList.remove('hidden');
+
+      document.getElementById('resultKicker').textContent = `PROMPT ${entry.prompt_number} RESULT`;
+      document.getElementById('submittedAnswer').textContent = entry.canonical_answer;
+      document.getElementById('validPill').textContent = `✓ ${entry.percentage}% (${entry.tier})`;
+      document.getElementById('markerLabel').textContent = `You: ${entry.percentage}%`;
+
+      const stampEl = document.getElementById('tierStamp');
+      stampEl.textContent = entry.tier === 'Valedictorian' ? '★ VALEDICTORIAN ★' : entry.tier.toUpperCase();
+
+      const nextBtn = document.getElementById('nextBtn');
+      nextBtn.textContent = currentIndex < prompts.length - 1 ? 'Next Prompt →' : 'View Official Transcript →';
+
+      // Highlight active tier column & SVG zone
+      ['col-unexcused', 'col-retaker', 'col-honor', 'col-valedictorian'].forEach(id => {
+        document.getElementById(id).classList.remove('highlighted');
+      });
+
+      const zoneRect = document.getElementById('zoneHighlight');
+      let targetRatio = 0.5;
+
+      if (entry.percentage >= 50) {
+        document.getElementById('col-unexcused').classList.add('highlighted');
+        zoneRect.setAttribute('x', '0');
+        zoneRect.setAttribute('width', '98');
+        targetRatio = 0.25 - ((Math.min(entry.percentage, 100) - 50) / 50) * 0.21;
+      } else if (entry.percentage >= 20) {
+        document.getElementById('col-retaker').classList.add('highlighted');
+        zoneRect.setAttribute('x', '98');
+        zoneRect.setAttribute('width', '82');
+        targetRatio = 0.50 - ((entry.percentage - 20) / 30) * 0.25;
+      } else if (entry.percentage >= 6) {
+        document.getElementById('col-honor').classList.add('highlighted');
+        zoneRect.setAttribute('x', '180');
+        zoneRect.setAttribute('width', '82');
+        targetRatio = 0.75 - ((entry.percentage - 6) / 14) * 0.25;
+      } else {
+        document.getElementById('col-valedictorian').classList.add('highlighted');
+        zoneRect.setAttribute('x', '262');
+        zoneRect.setAttribute('width', '98');
+        targetRatio = 0.96 - ((entry.percentage - 1) / 5) * 0.21;
+      }
+
+      animateMarkerAlongCurve(targetRatio);
+    }
+
+    function animateMarkerAlongCurve(targetRatio) {
+      const path = document.getElementById('bellArc');
+      const marker = document.getElementById('curveMarker');
+      const totalLen = path.getTotalLength();
+      const endLen = totalLen * Math.max(0.03, Math.min(0.97, targetRatio));
+      const duration = 850;
+      const startTime = performance.now();
+
+      function frame(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const pt = path.getPointAtLength(endLen * eased);
+        marker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      if (currentIndex < prompts.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showTranscript();
+      }
+    });
+
+    function getFinalTier(avg) {
+      if (avg <= 5) return 'Valedictorian';
+      if (avg <= 19) return 'Honor Roll';
+      if (avg <= 49) return 'Test Retaker';
+      return 'Unexcused Absence';
+    }
+
+    function showTranscript() {
+      resultCard.classList.add('hidden');
+      transcriptCard.classList.remove('hidden');
+
+      const sum = results.reduce((acc, r) => acc + r.percentage, 0);
+      const avg = Math.max(1, Math.round(sum / results.length));
+      const finalTier = getFinalTier(avg);
+
+      document.getElementById('finalAvgScore').textContent = `${avg}% AVG`;
+      document.getElementById('finalTierStamp').textContent =
+        finalTier === 'Valedictorian' ? '★ VALEDICTORIAN ★' : finalTier.toUpperCase();
+
+      const rowsContainer = document.getElementById('transcriptRows');
+      rowsContainer.innerHTML = results.map(r => `
+        <div class="t-row">
+          <span>PROMPT ${r.prompt_number} — ${r.percentage}%</span>
+          <span class="t-badge">${r.tier}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('copyBtn').onclick = () => {
+        const emojis = results.map(r => {
+          if (r.percentage <= 5) return '🟣';
+          if (r.percentage <= 19) return '🟪';
+          if (r.percentage <= 49) return '⬜';
+          return '⬛';
+        }).join('');
+
+        const shareText = [
+          `DGN Curve (${activeDate})`,
+          `${avg}% AVG — ${finalTier}`,
+          emojis,
+          results.map(r => `P${r.prompt_number}: ${r.percentage}%`).join(' • ')
+        ].join('\n');
+
+        navigator.clipboard.writeText(shareText).then(() => {
+          document.getElementById('copyConfirm').textContent = 'Copied to clipboard — paste in group chat!';
+        });
+      };
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
