@@ -532,7 +532,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwjfid-JpVmoPaDcSf5AdvFRi1rZuScjO1L5jTPK0KT_PCcV9OyK-PMAOvdrjPpURAi/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzcfMdVTx5M42yQzn_ILUgK8u2nnbQoN_ABoHa8mfMhS4NESv0wwFftTbdbVllsrPSm/exec';
     const FALLBACK_DATE = '2026-12-09';
 
     let activeDate = '';
@@ -559,12 +559,17 @@
     async function initGame() {
       const today = getCentralDateString();
       try {
-        let res = await fetch(`${API_URL}?date=${encodeURIComponent(today)}`);
+        let res = await fetch(`${API_URL}?date=${encodeURIComponent(today)}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
         let data = await res.json();
 
-        // Fallback to starter date (2026-12-09) if today has no prompts yet
         if (!data.prompts || data.prompts.length === 0) {
-          res = await fetch(`${API_URL}?date=${FALLBACK_DATE}`);
+          res = await fetch(`${API_URL}?date=${FALLBACK_DATE}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
           data = await res.json();
         }
 
@@ -577,7 +582,7 @@
           loadingCard.innerHTML = '<div class="loading-state">No prompts scheduled yet. Check back soon!</div>';
         }
       } catch (err) {
-        loadingCard.innerHTML = '<div class="loading-state">Could not connect to DGN Curve server.</div>';
+        loadingCard.innerHTML = `<div class="loading-state">Could not connect to DGN Curve server.<br><small style="font-weight:500;color:#5A5650;">(${err.message})</small></div>`;
       }
     }
 
@@ -628,6 +633,7 @@
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             date: activeDate,
