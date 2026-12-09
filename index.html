@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DGN Curve — Daily Niche Trivia</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3Cpath id='b' d='M4 50 C18 50 24 14 32 14 C40 14 46 50 60 50 Z'/%3E%3CclipPath id='c'%3E%3Cuse href='%23b'/%3E%3C/clipPath%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23F7F4ED'/%3E%3Cuse href='%23b' fill='%234B2E83'/%3E%3Cg clip-path='url(%23c)' stroke='%23F7F4ED' stroke-width='2.2'%3E%3Cline x1='21' y1='0' x2='21' y2='64'/%3E%3Cline x1='32' y1='0' x2='32' y2='64'/%3E%3Cline x1='43' y1='0' x2='43' y2='64'/%3E%3C/g%3E%3Cuse href='%23b' fill='none' stroke='%234B2E83' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,700&display=swap" rel="stylesheet">
@@ -57,6 +58,9 @@
       display: inline-flex;
       flex-direction: column;
       align-items: center;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
     }
 
     .logo-curve {
@@ -393,7 +397,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="logo-wrap">
+      <a href="./" class="logo-wrap" aria-label="DGN Curve Home">
         <!-- 4-Section Outlined Purple Bell Curve + Geometric Sans Wordmark -->
         <svg class="logo-curve" viewBox="0 0 200 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
@@ -411,7 +415,7 @@
           <use href="#logoBellShape" stroke="#4B2E83" stroke-width="4" stroke-linejoin="round" />
         </svg>
         <div class="logo-wordmark">DGN Curve</div>
-      </div>
+      </a>
       <div class="tagline">7 daily prompts. Higher score beats the curve.</div>
     </header>
 
@@ -460,13 +464,13 @@
             </clipPath>
           </defs>
 
-          <!-- Highlighted Tier Zone Fill -->
+          <!-- Highlighted Fill Up to Player's Exact % Position -->
           <g clip-path="url(#zoneClip)">
-            <rect id="zoneHighlight" x="0" y="0" width="0" height="150" fill="#EDE7F6" />
-            <!-- 4-Section Dividers -->
-            <line x1="98" y1="0" x2="98" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <rect id="zoneHighlight" x="16" y="0" width="0" height="150" fill="#EDE7F6" />
+            <!-- Section Dividers Matching Exact Cutoffs: 50% (x=180), 80% (x=278), 95% (x=328) -->
             <line x1="180" y1="0" x2="180" y2="150" stroke="#4B2E83" stroke-width="2" />
-            <line x1="262" y1="0" x2="262" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <line x1="278" y1="0" x2="278" y2="150" stroke="#4B2E83" stroke-width="2" />
+            <line x1="328" y1="0" x2="328" y2="150" stroke="#4B2E83" stroke-width="2" />
           </g>
 
           <!-- Outlined Bell Curve & Baseline -->
@@ -529,7 +533,7 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzcfMdVTx5M42yQzn_ILUgK8u2nnbQoN_ABoHa8mfMhS4NESv0wwFftTbdbVllsrPSm/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzl54Fbq7hjIXpA83sQRhM-LoHB6bUC_rSkiG-p9dXEqQslywzb51ZmWcy7sHAi0prB/exec';
     const FALLBACK_DATE = '2026-12-09';
 
     let activeDate = '';
@@ -541,6 +545,13 @@
     const questionCard = document.getElementById('questionCard');
     const resultCard = document.getElementById('resultCard');
     const transcriptCard = document.getElementById('transcriptCard');
+
+    function getTierFromScore(score) {
+      if (score >= 96) return 'Valedictorian';
+      if (score >= 81) return 'Honor Roll';
+      if (score >= 51) return 'Test Retaker';
+      return 'Unexcused Absence';
+    }
 
     function getCentralDateString() {
       const parts = new Intl.DateTimeFormat('en-CA', {
@@ -647,11 +658,14 @@
           return;
         }
 
+        const score = Number(data.percentage);
+        const computedTier = getTierFromScore(score);
+
         const entry = {
           prompt_number: p.prompt_number,
           canonical_answer: data.canonical_answer,
-          percentage: data.percentage,
-          tier: data.tier
+          percentage: score,
+          tier: computedTier
         };
         results.push(entry);
         updateProgressBoxes();
@@ -679,48 +693,30 @@
       const nextBtn = document.getElementById('nextBtn');
       nextBtn.textContent = currentIndex < prompts.length - 1 ? 'Next Prompt →' : 'View Official Transcript →';
 
-      // Highlight active tier column & SVG zone (higher score = further right on the curve)
       ['col-unexcused', 'col-retaker', 'col-honor', 'col-valedictorian'].forEach(id => {
         document.getElementById(id).classList.remove('highlighted');
       });
 
-      const zoneRect = document.getElementById('zoneHighlight');
-      let targetRatio = 0.5;
-
       if (entry.percentage <= 50) {
         document.getElementById('col-unexcused').classList.add('highlighted');
-        zoneRect.setAttribute('x', '0');
-        zoneRect.setAttribute('width', '98');
-        // Map 1%-50% into [0.04, 0.25]
-        targetRatio = 0.04 + ((Math.max(entry.percentage, 1) - 1) / 49) * 0.21;
       } else if (entry.percentage <= 80) {
         document.getElementById('col-retaker').classList.add('highlighted');
-        zoneRect.setAttribute('x', '98');
-        zoneRect.setAttribute('width', '82');
-        // Map 51%-80% into [0.25, 0.50]
-        targetRatio = 0.25 + ((entry.percentage - 51) / 29) * 0.25;
       } else if (entry.percentage <= 95) {
         document.getElementById('col-honor').classList.add('highlighted');
-        zoneRect.setAttribute('x', '180');
-        zoneRect.setAttribute('width', '82');
-        // Map 81%-95% into [0.50, 0.75]
-        targetRatio = 0.50 + ((entry.percentage - 81) / 14) * 0.25;
       } else {
         document.getElementById('col-valedictorian').classList.add('highlighted');
-        zoneRect.setAttribute('x', '262');
-        zoneRect.setAttribute('width', '98');
-        // Map 96%-100% into [0.75, 0.96]
-        targetRatio = 0.75 + ((Math.min(entry.percentage, 100) - 96) / 4) * 0.21;
       }
 
-      animateMarkerAlongCurve(targetRatio);
+      const ratio = Math.max(0.02, Math.min(0.98, entry.percentage / 100));
+      animateMarkerAlongCurve(ratio);
     }
 
     function animateMarkerAlongCurve(targetRatio) {
       const path = document.getElementById('bellArc');
       const marker = document.getElementById('curveMarker');
+      const zoneRect = document.getElementById('zoneHighlight');
       const totalLen = path.getTotalLength();
-      const endLen = totalLen * Math.max(0.03, Math.min(0.97, targetRatio));
+      const endLen = totalLen * targetRatio;
       const duration = 850;
       const startTime = performance.now();
 
@@ -730,6 +726,8 @@
         const eased = 1 - Math.pow(1 - progress, 3);
         const pt = path.getPointAtLength(endLen * eased);
         marker.setAttribute('transform', `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+        zoneRect.setAttribute('x', '16');
+        zoneRect.setAttribute('width', Math.max(0, pt.x - 16).toFixed(1));
         if (progress < 1) requestAnimationFrame(frame);
       }
 
@@ -745,20 +743,13 @@
       }
     });
 
-    function getFinalTier(avg) {
-      if (avg >= 96) return 'Valedictorian';
-      if (avg >= 81) return 'Honor Roll';
-      if (avg >= 51) return 'Test Retaker';
-      return 'Unexcused Absence';
-    }
-
     function showTranscript() {
       resultCard.classList.add('hidden');
       transcriptCard.classList.remove('hidden');
 
       const sum = results.reduce((acc, r) => acc + r.percentage, 0);
       const avg = Math.max(1, Math.round(sum / results.length));
-      const finalTier = getFinalTier(avg);
+      const finalTier = getTierFromScore(avg);
 
       document.getElementById('finalAvgScore').textContent = `${avg}% AVG`;
       document.getElementById('finalTierStamp').textContent =
